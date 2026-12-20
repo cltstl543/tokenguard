@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+title: "TokenGuard: Zero-Dependency Context-Bloat X-Ray, Spend Auditor & MCP Server for Coding Agents"
+message: "If TokenGuard helped lower your agent token spend, feel free to cite or star it."
+type: software
+authors:
+  - alias: "cltstl543"
+repository-code: "https://github.com/cltstl543/tokenguard"
+url: "https://cltstl543.github.io/tokenguard/"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-20"

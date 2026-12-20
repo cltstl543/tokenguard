@@ -1,0 +1,57 @@
+{
+  "name": "tokenguard",
+  "version": "1.0.0",
+  "description": "Stop burning AI coding tokens on invisible bloat. Zero-dependency repo token-bloat X-ray, multi-agent local spend auditor, 1-command context-diet generator & native stdio MCP server.",
+  "type": "module",
+  "bin": {
+    "tokenguard": "./bin/tokenguard.js"
+  },
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./estimator": "./src/estimator.js",
+    "./scanner": "./src/scanner.js",
+    "./diet": "./src/diet.js",
+    "./spend": "./src/spend.js",
+    "./mcp": "./src/mcp.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "skills",
+    ".claude-plugin",
+    "examples",
+    "README.md",
+    "README_CN.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build:demo": "node bin/tokenguard.js demo --out docs/index.html"
+  },
+  "keywords": [
+    "ai-agents",
+    "token-optimization",
+    "context-window",
+    "claude-code",
+    "cursor",
+    "codex",
+    "antigravity",
+    "gemini-cli",
+    "mcp-server",
+    "agent-skill",
+    "cost-audit",
+    "cli",
+    "zero-dependencies"
+  ],
+  "author": "cltstl543",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cltstl543/tokenguard.git"
+  },
+  "homepage": "https://cltstl543.github.io/tokenguard/"
+}

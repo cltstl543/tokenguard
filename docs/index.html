@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TokenGuard — Context X-Ray &amp; Agent Spend Dashboard</title>
+  <style>
+    :root {
+      --bg: #090c10;
+      --surface: #10151d;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f6fa;
+      --muted: #8b96a8;
+      --good: #34d399;
+      --bad: #f87171;
+      --accent: #38bdf8;
+      --amber: #fbbf24;
+      --mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+      --sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(900px 420px at 80% -10%, rgba(52, 211, 153, 0.11), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 32px 24px 64px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+      padding-bottom: 22px; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 800; }
+    .pill { font-family: var(--mono); font-size: 11px; padding: 4px 10px; border-radius: 999px; background: rgba(52, 211, 153, 0.14); color: var(--good); font-weight: 700; }
+    .tabs { display: flex; gap: 8px; margin: 26px 0 20px; flex-wrap: wrap; }
+    .tab {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      font-family: var(--mono); font-size: 12px; padding: 9px 16px; border-radius: 8px; cursor: pointer;
+    }
+    .tab.active { border-color: var(--good); color: var(--good); background: rgba(52, 211, 153, 0.1); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    .kpi-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .kpi-val { font-family: var(--mono); font-size: 32px; font-weight: 800; margin: 6px 0 4px; }
+    .kpi-sub { font-size: 13px; color: var(--muted); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; }
+    .panel h2 { margin: 0 0 16px; font-size: 16px; letter-spacing: -0.01em; }
+    .bar-item { margin-bottom: 13px; }
+    .bar-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 5px; }
+    .path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    .badge-cat { font-family: var(--mono); font-size: 10px; padding: 2px 7px; border-radius: 4px; background: rgba(248, 113, 113, 0.14); color: var(--bad); }
+    .track { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+    .fill-bad { height: 100%; background: var(--bad); border-radius: 999px; }
+    .fill-accent { height: 100%; background: var(--accent); border-radius: 999px; }
+    .mono { font-family: var(--mono); }
+    .muted { color: var(--muted); }
+    .val-good { color: var(--good); }
+    .val-bad { color: var(--bad); }
+    .val-accent { color: var(--accent); }
+    .val-amber { color: var(--amber); }
+    .col-chart { display: flex; align-items: flex-end; gap: 10px; height: 210px; padding-top: 24px; }
+    .col-bar { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 6px; }
+    .col-val { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+    .col-track { width: 100%; max-width: 44px; flex: 1; display: flex; align-items: flex-end; background: rgba(255,255,255,0.04); border-radius: 6px; overflow: hidden; }
+    .col-fill { width: 100%; background: linear-gradient(180deg, var(--good), var(--accent)); border-radius: 6px 6px 0 0; }
+    .col-lbl { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+    pre {
+      margin: 0; padding: 16px; border-radius: 10px; background: #06080b; border: 1px solid var(--border);
+      font-family: var(--mono); font-size: 12.5px; color: #a7f3d0; overflow-x: auto;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 8px;
+      background: var(--good); color: #041c12; text-decoration: none; font-weight: 700; font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <span>TokenGuard</span>
+        <span class="pill">100% LOCAL · ZERO DEPS · MCP READY</span>
+      </div>
+      <a class="btn" href="https://github.com/cltstl543/tokenguard" target="_blank" rel="noopener">Star on GitHub ★</a>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" data-view="xray">01 · Repo Context X-Ray (acme-saas-monorepo)</button>
+      <button class="tab" data-view="spend">02 · Multi-Agent Spend Audit</button>
+      <button class="tab" data-view="diet">03 · Generated .claudeignore / .cursorignore Diet</button>
+    </div>
+
+    <section class="view active" id="view-xray">
+      <div class="kpis">
+        <div class="kpi">
+          <div class="kpi-label">Projected Context Diet</div>
+          <div class="kpi-val val-good">-86%</div>
+          <div class="kpi-sub">724.2K bloat tokens removable</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Before → After Footprint</div>
+          <div class="kpi-val">842.4K → <span class="val-good">118.2K</span></div>
+          <div class="kpi-sub">14 bloat files / 148 scanned</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Est. Savings / Full Pass</div>
+          <div class="kpi-val val-accent">$2.17</div>
+          <div class="kpi-sub">~$130.36/mo @ 2 passes/day (claude-sonnet)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Context Health Score</div>
+          <div class="kpi-val val-bad">16/100 [F]</div>
+          <div class="kpi-sub">Ignore files present: None</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Top Context Bloat Offenders</h2>
+          
+          <div class="bar-item">
+            <div class="bar-top">
+              <span class="mono path">package-lock.json</span>
+              <span class="badge-cat">lockfile</span>
+              <span class="mono val-bad">282.0K tok</span>
+            </div>
+            <div class="track"><div class="fill-bad" style="width:100%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-top">
+              <span class="mono path">dist/app.bundle.min.js</span>
+              <span class="badge-cat">build-output</span>
+              <span class="mono val-bad">164.0K tok</span>
+            </div>
+            <div class="track"><div class="fill-bad" style="width:58%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-top">
+              <span class="mono path">fixtures/prod-snapshot.json</span>
+              <span class="badge-cat">data-fixture</span>
+              <span class="mono val-bad">132.0K tok</span>
+            </div>
+            <div class="track"><div class="fill-bad" style="width:47%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-top">
+              <span class="mono path">dist/app.bundle.js.map</span>
+              <span class="badge-cat">build-output</span>
+              <span class="mono val-bad">84.0K tok</span>
+            </div>
+            <div class="track"><div class="fill-bad" style="width:30%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-top">
+              <span class="mono path">coverage/lcov-report.json</span>
+              <span class="badge-cat">build-output</span>
+              <span class="mono val-bad">62.2K tok</span>
+            </div>
+            <div class="track"><div class="fill-bad" style="width:22%"></div></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Token Distribution by Directory</h2>
+          
+        <div class="bar-item">
+          <div class="bar-top">
+            <span class="mono path">(root)</span>
+            <span class="muted">14 files · 96% bloat</span>
+            <span class="mono val-accent">294.0K</span>
+          </div>
+          <div class="track"><div class="fill-accent" style="width:100%"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-top">
+            <span class="mono path">dist/</span>
+            <span class="muted">6 files · 100% bloat</span>
+            <span class="mono val-accent">248.0K</span>
+          </div>
+          <div class="track"><div class="fill-accent" style="width:84%"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-top">
+            <span class="mono path">fixtures/</span>
+            <span class="muted">5 files · 97% bloat</span>
+            <span class="mono val-accent">136.0K</span>
+          </div>
+          <div class="track"><div class="fill-accent" style="width:46%"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-top">
+            <span class="mono path">coverage/</span>
+            <span class="muted">3 files · 100% bloat</span>
+            <span class="mono val-accent">62.2K</span>
+          </div>
+          <div class="track"><div class="fill-accent" style="width:21%"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-top">
+            <span class="mono path">src/</span>
+            <span class="muted">86 files · 0% bloat</span>
+            <span class="mono val-accent">74.8K</span>
+          </div>
+          <div class="track"><div class="fill-accent" style="width:25%"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-top">
+            <span class="mono path">test/</span>
+            <span class="muted">34 files · 0% bloat</span>
+            <span class="mono val-accent">27.4K</span>
+          </div>
+          <div class="track"><div class="fill-accent" style="width:9%"></div></div>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-spend">
+      <div class="kpis">
+        <div class="kpi">
+          <div class="kpi-label">Total Audited Spend</div>
+          <div class="kpi-val val-good">$16.19</div>
+          <div class="kpi-sub">Across 11 turns (11 local logs)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Total Tokens Processed</div>
+          <div class="kpi-val val-accent">6.77M</div>
+          <div class="kpi-sub">In: 6.28M · Out: 489.0K</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Prompt Cache Hit Ratio</div>
+          <div class="kpi-val val-amber">80.1%</div>
+          <div class="kpi-sub">5.03M tokens served from cache</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Daily Spend Trend (USD)</h2>
+          <div class="col-chart">
+        <div class="col-bar" title="2026-12-14: $1.87 (1.11M tokens)">
+          <div class="col-val">$1.87</div>
+          <div class="col-track"><div class="col-fill" style="height:40%"></div></div>
+          <div class="col-lbl">12-14</div>
+        </div>
+        <div class="col-bar" title="2026-12-15: $4.30 (909.0K tokens)">
+          <div class="col-val">$4.30</div>
+          <div class="col-track"><div class="col-fill" style="height:92%"></div></div>
+          <div class="col-lbl">12-15</div>
+        </div>
+        <div class="col-bar" title="2026-12-16: $1.71 (954.0K tokens)">
+          <div class="col-val">$1.71</div>
+          <div class="col-track"><div class="col-fill" style="height:37%"></div></div>
+          <div class="col-lbl">12-16</div>
+        </div>
+        <div class="col-bar" title="2026-12-17: $1.10 (798.0K tokens)">
+          <div class="col-val">$1.10</div>
+          <div class="col-track"><div class="col-fill" style="height:24%"></div></div>
+          <div class="col-lbl">12-17</div>
+        </div>
+        <div class="col-bar" title="2026-12-18: $1.07 (1.60M tokens)">
+          <div class="col-val">$1.07</div>
+          <div class="col-track"><div class="col-fill" style="height:23%"></div></div>
+          <div class="col-lbl">12-18</div>
+        </div>
+        <div class="col-bar" title="2026-12-19: $4.68 (456.0K tokens)">
+          <div class="col-val">$4.68</div>
+          <div class="col-track"><div class="col-fill" style="height:100%"></div></div>
+          <div class="col-lbl">12-19</div>
+        </div>
+        <div class="col-bar" title="2026-12-20: $1.46 (944.0K tokens)">
+          <div class="col-val">$1.46</div>
+          <div class="col-track"><div class="col-fill" style="height:31%"></div></div>
+          <div class="col-lbl">12-20</div>
+        </div></div>
+        </div>
+        <div class="panel">
+          <h2>Breakdown by Coding Agent</h2>
+          <table>
+            <thead><tr><th>Agent</th><th>Turns</th><th>Tokens</th><th>Cache</th><th>Spend</th></tr></thead>
+            <tbody><tr><td><strong>Claude Code</strong></td><td class="mono">6</td><td class="mono">3.42M</td><td class="mono">79%</td><td class="mono val-good">$13.16</td></tr><tr><td><strong>Codex</strong></td><td class="mono">3</td><td class="mono">1.76M</td><td class="mono">80%</td><td class="mono val-good">$2.47</td></tr><tr><td><strong>Gemini CLI</strong></td><td class="mono">2</td><td class="mono">1.58M</td><td class="mono">82%</td><td class="mono val-good">$0.56</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-diet">
+      <div class="panel">
+        <h2>Ready-to-Apply Ignore Rules (<code>tokenguard diet --apply</code>)</h2>
+        <pre># Generated by TokenGuard (https://github.com/cltstl543/tokenguard)
+# Repo: acme-saas-monorepo | Projected context diet: -86% (724.2K tokens saved)
+
+# Universal high-noise directories
+node_modules/
+.git/
+
+# Detected repository-specific token bloat
+package-lock.json                    # saves ~282.0K tokens (lockfile, 1 file)
+dist/                                # saves ~248.0K tokens (build-output, 2 files)
+fixtures/prod-snapshot.json          # saves ~132.0K tokens (data-fixture, 1 file)
+coverage/                            # saves ~62.2K tokens (build-output, 1 file)
+</pre>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    document.querySelectorAll('.tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('view-' + btn.dataset.view).classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>

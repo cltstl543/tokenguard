@@ -1,0 +1,14 @@
+{
+  "name": "tokenguard",
+  "version": "1.0.0",
+  "description": "Audit repo token bloat, track local coding-agent spend, generate context diets, and expose a zero-dependency MCP token budget server.",
+  "author": {
+    "name": "cltstl543",
+    "url": "https://github.com/cltstl543"
+  },
+  "repository": "https://github.com/cltstl543/tokenguard",
+  "license": "MIT",
+  "skills": [
+    "./skills/tokenguard"
+  ]
+}
