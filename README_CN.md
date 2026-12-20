@@ -37,23 +37,38 @@
 
 ---
 
-## 15 秒快速上手
+## 10 秒一行命令上手（无需手动 Clone）
+
+### Claude Code 原生插件一行安装
 
 ```bash
-git clone https://github.com/cltstl543/tokenguard.git
-cd tokenguard
+claude plugin install tokenguard --marketplace cltstl543/tokenguard
+```
 
+### 全平台一键安装（CLI + Agent Skill + MCP 配置）
+
+```bash
+# macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/cltstl543/tokenguard/main/install.sh | sh
+
+# Windows PowerShell
+irm https://raw.githubusercontent.com/cltstl543/tokenguard/main/install.ps1 | iex
+```
+
+### 常用命令
+
+```bash
 # 1. 对任意项目执行上下文 Token 膨胀 X 光扫描
-node bin/tokenguard.js scan /path/to/your-repo
+node ~/.tokenguard/bin/tokenguard.js scan /path/to/your-repo
 
-# 2. 一键生成并写入定制版 .claudeignore / .cursorignore / .geminiignore / .agentignore
-node bin/tokenguard.js diet /path/to/your-repo --apply
+# 2. 在 CI 中加一道上下文膨胀门禁（膨胀占比超 25% 自动报错退出）
+node ~/.tokenguard/bin/tokenguard.js scan . --max-bloat-pct 25
 
-# 3. 100% 离线审计本机多 Agent 消费记录，并导出单文件交互式 HTML 报告
-node bin/tokenguard.js spend --html spend-dashboard.html
+# 3. 一键生成并写入定制版 .claudeignore / .cursorignore / .geminiignore / .agentignore
+node ~/.tokenguard/bin/tokenguard.js diet /path/to/your-repo --apply
 
-# 4. 一键安装全平台 Agent Skill 并输出 MCP 配置片段
-node bin/tokenguard.js install --target all
+# 4. 100% 离线审计本机多 Agent 消费记录并导出交互式 HTML 仪表盘
+node ~/.tokenguard/bin/tokenguard.js spend --html spend-dashboard.html
 ```
 
 ---

@@ -37,23 +37,38 @@ Every time you point **Claude Code, Cursor, Codex, Antigravity, or Gemini CLI** 
 
 ---
 
-## Quickstart (15 Seconds)
+## Quickstart (One Line — Zero Clone Needed)
+
+### Claude Code Native Plugin (1 Command)
 
 ```bash
-git clone https://github.com/cltstl543/tokenguard.git
-cd tokenguard
+claude plugin install tokenguard --marketplace cltstl543/tokenguard
+```
 
+### Universal 1-Line Installer (All Agents + CLI + MCP Config)
+
+```bash
+# macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/cltstl543/tokenguard/main/install.sh | sh
+
+# Windows PowerShell
+irm https://raw.githubusercontent.com/cltstl543/tokenguard/main/install.ps1 | iex
+```
+
+### Core Commands
+
+```bash
 # 1. X-ray any repository for hidden token bloat
-node bin/tokenguard.js scan /path/to/your-repo
+node ~/.tokenguard/bin/tokenguard.js scan /path/to/your-repo
 
-# 2. Preview or apply a tailored Context Diet (.claudeignore, .cursorignore, .geminiignore, .agentignore)
-node bin/tokenguard.js diet /path/to/your-repo --apply
+# 2. Enforce a Context-Bloat CI Gate in GitHub Actions (exits 1 if bloat > 25%)
+node ~/.tokenguard/bin/tokenguard.js scan . --max-bloat-pct 25
 
-# 3. Audit your local multi-agent token spend offline (or pass --sample for a preview)
-node bin/tokenguard.js spend --html spend-dashboard.html
+# 3. Apply a tailored Context Diet (.claudeignore, .cursorignore, .geminiignore, .agentignore)
+node ~/.tokenguard/bin/tokenguard.js diet /path/to/your-repo --apply
 
-# 4. Install the universal Agent Skill & print ready-to-paste MCP server config
-node bin/tokenguard.js install --target all
+# 4. Audit your local multi-agent token spend offline
+node ~/.tokenguard/bin/tokenguard.js spend --html spend-dashboard.html
 ```
 
 ---

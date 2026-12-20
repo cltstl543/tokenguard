@@ -1,6 +1,6 @@
 {
   "name": "tokenguard",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Stop burning AI coding tokens on invisible bloat. Zero-dependency repo token-bloat X-ray, multi-agent local spend auditor, 1-command context-diet generator & native stdio MCP server.",
   "type": "module",
   "bin": {

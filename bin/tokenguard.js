@@ -27,7 +27,7 @@ import {
   formatUsd,
 } from '../src/index.js';
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 
 function parseArgs(argv) {
   const positionals = [];
@@ -70,7 +70,7 @@ function printHelp() {
 TokenGuard v${VERSION} — Context-bloat X-ray, local spend auditor & zero-dep MCP server.
 
 Usage:
-  tokenguard scan [dir] [--model claude-sonnet] [--html report.html] [--json]
+  tokenguard scan [dir] [--model claude-sonnet] [--max-bloat-pct <n>] [--html report.html] [--json]
   tokenguard diet [dir] [--apply] [--targets claude,cursor,gemini,agent] [--json]
   tokenguard spend [--dir <logs>] [--sample] [--html spend.html] [--json]
   tokenguard mcp
@@ -78,8 +78,9 @@ Usage:
   tokenguard demo [--out docs/index.html]
 
 Options:
-  -m, --model <name>   Pricing baseline (claude-sonnet, claude-opus, gpt-5, gemini-pro, deepseek-v4)
-  --html <file>        Export offline interactive HTML telemetry dashboard
+  -m, --model <name>       Pricing baseline (claude-sonnet, claude-opus, gpt-5, gemini-pro, deepseek-v4)
+  --max-bloat-pct <0-100>  CI gate: exit with code 1 if bloat share exceeds threshold
+  --html <file>            Export offline interactive HTML telemetry dashboard
   --apply              Write generated .claudeignore / .cursorignore / .geminiignore / .agentignore files
   --json               Emit machine-readable JSON output
   -v, --version        Print version
@@ -103,10 +104,17 @@ function cmdScan(args, flags) {
     fs.writeFileSync(flags.html, html, 'utf8');
   }
 
+  const maxBloatPct =
+    flags['max-bloat-pct'] !== undefined ? Number(flags['max-bloat-pct']) : null;
+  const ciFailed =
+    maxBloatPct !== null &&
+    !Number.isNaN(maxBloatPct) &&
+    report.summary.bloatPercent > maxBloatPct;
+
   if (flags.json) {
     const { files, ...compact } = report;
-    console.log(JSON.stringify(compact, null, 2));
-    return 0;
+    console.log(JSON.stringify({ ...compact, ciGatePassed: !ciFailed }, null, 2));
+    return ciFailed ? 1 : 0;
   }
 
   const s = report.summary;
@@ -133,6 +141,12 @@ function cmdScan(args, flags) {
   }
   if (flags.html) {
     console.log(`  HTML Dashboard written to: ${flags.html}`);
+  }
+  if (ciFailed) {
+    console.error(
+      `  CI Gate FAILED: bloat share ${s.bloatPercent}% exceeds --max-bloat-pct ${maxBloatPct}%`
+    );
+    return 1;
   }
   console.log('');
   return 0;

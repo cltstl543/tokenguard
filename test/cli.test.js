@@ -38,6 +38,26 @@ test('CLI demo generates standalone interactive HTML dashboard', () => {
   }
 });
 
+test('CLI scan --max-bloat-pct enforces CI gate threshold', () => {
+  const cleanJson = JSON.parse(runCli(['scan', '.', '--max-bloat-pct', '25', '--json']));
+  assert.equal(cleanJson.ciGatePassed, true);
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tokenguard-ci-'));
+  try {
+    fs.writeFileSync(path.join(tmpDir, 'app.js'), 'console.log("hi");\n');
+    fs.writeFileSync(path.join(tmpDir, 'package-lock.json'), '{"a":1}'.repeat(2000));
+    let failed = false;
+    try {
+      runCli(['scan', tmpDir, '--max-bloat-pct', '10', '--json']);
+    } catch (err) {
+      failed = err.status === 1;
+    }
+    assert.equal(failed, true);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
 test('installSkill copies SKILL.md and returns valid MCP config', () => {
   const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'tokenguard-skill-'));
   try {

@@ -1,0 +1,23 @@
+{
+  "name": "tokenguard",
+  "owner": {
+    "name": "cltstl543",
+    "url": "https://github.com/cltstl543"
+  },
+  "metadata": {
+    "description": "Zero-dependency repo context-bloat X-ray, offline multi-agent spend auditor, CI bloat gate & native stdio MCP server.",
+    "version": "1.1.0"
+  },
+  "plugins": [
+    {
+      "name": "tokenguard",
+      "source": "./",
+      "description": "Audit repo token bloat, generate tailored .claudeignore/.cursorignore diets, track local agent spend offline, and run a zero-dep stdio MCP server.",
+      "version": "1.1.0",
+      "license": "MIT",
+      "skills": [
+        "./skills/tokenguard"
+      ]
+    }
+  ]
+}
